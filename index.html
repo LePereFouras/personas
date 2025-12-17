@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Équipe Projet - SmartLux Fridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4F46E5; /* Indigo */
+            --tech: #059669;    /* Emerald */
+            --design: #DB2777;  /* Pink */
+            --biz: #D97706;     /* Amber */
+            --dark: #111827;
+            --light: #F3F4F6;
+            --white: #ffffff;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            margin: 0;
+            display: flex;
+        }
+
+        /* Sidebar Navigation */
+        aside {
+            width: 260px;
+            background: var(--dark);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        aside h2 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        aside ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        aside li {
+            margin-bottom: 10px;
+        }
+
+        aside a {
+            color: #9CA3AF;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        aside a:hover, aside a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        aside a i { margin-right: 10px; width: 20px; text-align: center; }
+
+        /* Main Content */
+        main {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+            max-width: 1400px;
+        }
+
+        header {
+            margin-bottom: 40px;
+        }
+
+        h1 { font-size: 2.5rem; margin: 0 0 10px 0; letter-spacing: -1px; }
+        .subtitle { color: #6B7280; font-size: 1.1rem; margin-bottom: 20px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--dark); }
+        .stat-label { color: #6B7280; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Matrice Table */
+        .matrix-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 40px;
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { text-align: left; padding: 15px; background: #F9FAFB; color: #6B7280; font-size: 0.8rem; text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid #E5E7EB; font-size: 0.95rem; }
+        tr:last-child td { border-bottom: none; }
+        
+        .phase-dot {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .dot-high { background-color: var(--primary); }
+        .dot-med { background-color: #93C5FD; }
+
+        /* Persona Filters */
+        .filter-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: none;
+            background: #E5E7EB;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--dark);
+            color: white;
+        }
+
+        /* Persona Cards Layout */
+        .persona-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .persona-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s;
+            border-top: 5px solid #ccc;
+        }
+
+        .persona-card:hover { transform: translateY(-5px); }
+
+        /* Category Borders */
+        .cat-pilot { border-top-color: var(--primary); }
+        .cat-tech { border-top-color: var(--tech); }
+        .cat-design { border-top-color: var(--design); }
+        .cat-biz { border-top-color: var(--biz); }
+
+        .card-header {
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .role-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #EFF6FF;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .salary-badge {
+            background: #ECFDF5;
+            color: var(--tech);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .card-body { padding: 0 25px 25px 25px; }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #9CA3AF;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #F3F4F6;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin: 0 5px 5px 0;
+            color: #374151;
+        }
+
+        .resp-list {
+            padding-left: 20px;
+            margin: 0;
+            font-size: 0.9rem;
+            color: #4B5563;
+        }
+        .resp-list li { margin-bottom: 5px; }
+
+        /* Chart Section */
+        .chart-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 40px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            aside { width: 100%; height: auto; position: relative; padding: 10px; }
+            main { margin-left: 0; width: 100%; padding: 20px; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <h2><i class="fas fa-cube"></i> SmartLux HR</h2>
+        <ul>
+            <li><a href="#overview" class="active"><i class="fas fa-chart-pie"></i> Vue d'ensemble</a></li>
+            <li><a href="#matrix"><i class="fas fa-th"></i> Matrice Contributions</a></li>
+            <li><a href="#team"><i class="fas fa-users"></i> L'Équipe (Personas)</a></li>
+            <li><a href="#chart"><i class="fas fa-money-bill-wave"></i> Budget Salaires</a></li>
+        </ul>
+        <div style="margin-top: 50px; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: #9CA3AF;">Budget Total RH</div>
+            <div style="font-size: 1.2rem; font-weight: bold; color: white;">1 030 050 €</div>
+            <div style="font-size: 0.7rem; color: #6B7280; margin-top:5px;">Charges incluses</div>
+        </div>
+    </aside>
+
+    <main>
+        <header id="overview">
+            <h1>Structure Équipe Projet</h1>
+            <div class="subtitle">SmartLux Fridge - Phase POC à Industrialisation (18 Mois)</div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Effectif</div>
+                    <div class="stat-value">9 <span style="font-size:1rem; font-weight:400; color:#6B7280;">+ 2 freelances</span></div>
+                </div>
+                <div class="stat-card" style="border-left-color: var(--tech);">
+                    <div class="stat-label">Développeurs</div>
+                    <div class="stat-value">4 <span style="font-size:1rem; font-weight:400; color:#6B7280;">profils clés</span></div>
+                </div>
+                <div class="stat-card" style="border-left-color: var(--biz);">
+                    <div class="stat-label">Salaire Moyen</div>
+                    <div class="stat-value">51.5 K€ <span style="font-size:1rem; font-weight:400; color:#6B7280;">Brut/an</span></div>
+                </div>
+            </div>
+        </header>
+
+        <section id="matrix">
+            <h2>Matrice de Contribution par Phase</h2>
+            <div class="matrix-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Profil</th>
+                            <th>Phase POC (M1-6)</th>
+                            <th>Prototype (M7-12)</th>
+                            <th>Industrialisation (M13-18)</th>
+                            <th>Contribution Clé</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Chef de Projet</strong></td>
+                            <td><span class="phase-dot dot-high"></span>Lead</td>
+                            <td><span class="phase-dot dot-high"></span>Lead</td>
+                            <td><span class="phase-dot dot-high"></span>Lead</td>
+                            <td>Coordination, Planning, Budget</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chef de Produit</strong></td>
+                            <td><span class="phase-dot dot-high"></span>Vision</td>
+                            <td><span class="phase-dot dot-high"></span>Priorisation</td>
+                            <td><span class="phase-dot dot-med"></span>Suivi</td>
+                            <td>Roadmap, User Stories</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Lead Dev IoT</strong></td>
+                            <td><span class="phase-dot dot-med"></span>Choix</td>
+                            <td><span class="phase-dot dot-high"></span>Dev</td>
+                            <td><span class="phase-dot dot-high"></span>Opti</td>
+                            <td>Architecture, IA Embarquée</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Dev Mobile</strong></td>
+                            <td><span class="phase-dot dot-med"></span>MVP</td>
+                            <td><span class="phase-dot dot-high"></span>Full App</td>
+                            <td><span class="phase-dot dot-med"></span>Fix</td>
+                            <td>App iOS/Android React Native</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ingénieure Hardware</strong></td>
+                            <td><span class="phase-dot dot-med"></span>Proto</td>
+                            <td><span class="phase-dot dot-high"></span>PCB</td>
+                            <td><span class="phase-dot dot-high"></span>Certif</td>
+                            <td>Électronique, Capteurs</td>
+                        </tr>
+                         <tr>
+                            <td><strong>UX/UI Designer</strong></td>
+                            <td><span class="phase-dot dot-high"></span>Wireframes</td>
+                            <td><span class="phase-dot dot-high"></span>UI Final</td>
+                            <td><span class="phase-dot dot-med"></span>Tests</td>
+                            <td>Interfaces App & Écran Frigo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="team">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>Profils Détaillés</h2>
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="filterCards('all')">Tous</button>
+                    <button class="filter-btn" onclick="filterCards('pilot')">Pilotage</button>
+                    <button class="filter-btn" onclick="filterCards('tech')">Tech & Hardware</button>
+                    <button class="filter-btn" onclick="filterCards('design')">Design</button>
+                    <button class="filter-btn" onclick="filterCards('biz')">Business</button>
+                </div>
+            </div>
+
+            <div class="persona-grid">
+                
+                <div class="persona-card cat-pilot" data-cat="pilot">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">Pilotage</span>
+                            <h3>Alexandre Durand</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">Chef de Projet / Scrum Master</div>
+                        </div>
+                        <span class="salary-badge">58 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>Planification (Gantt, Sprints)</li>
+                            <li>Gestion budgétaire & Risques</li>
+                            <li>Animation rituels Agiles</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">Jira</span>
+                            <span class="skill-tag">Agile/Scrum</span>
+                            <span class="skill-tag">PMP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="persona-card cat-pilot" data-cat="pilot">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">Stratégie</span>
+                            <h3>Camille Rousseau</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">Chef de Produit / PO</div>
+                        </div>
+                        <span class="salary-badge">54 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>Vision Produit & Roadmap</li>
+                            <li>Rédaction User Stories</li>
+                            <li>Analyse Concurrentielle</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">RICE Framework</span>
+                            <span class="skill-tag">Productboard</span>
+                            <span class="skill-tag">User Research</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="persona-card cat-tech" data-cat="tech">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">IoT Core</span>
+                            <h3>Thomas Leroy</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">Lead Developer IoT</div>
+                        </div>
+                        <span class="salary-badge">55 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>Architecture Edge + Cloud</li>
+                            <li>IA Embarquée (Reconnaissance)</li>
+                            <li>Sécurité MQTT / AWS IoT</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">Python/C++</span>
+                            <span class="skill-tag">Raspberry/ESP32</span>
+                            <span class="skill-tag">TensorFlow Lite</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="persona-card cat-tech" data-cat="tech">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">Mobile</span>
+                            <h3>Karim Benzema</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">Dev Mobile Senior</div>
+                        </div>
+                        <span class="salary-badge">52 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>App React Native (iOS/Android)</li>
+                            <li>Synchronisation temps réel</li>
+                            <li>Notifications intelligentes</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">React Native</span>
+                            <span class="skill-tag">Firebase</span>
+                            <span class="skill-tag">Redux</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="persona-card cat-tech" data-cat="tech">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">Hardware</span>
+                            <h3>Sophie Arnaud</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">Ingénieure Électronique</div>
+                        </div>
+                        <span class="salary-badge">50 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>Design PCB Custom</li>
+                            <li>Intégration capteurs (Poids/Temp)</li>
+                            <li>Optimisation énergétique</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">Altium/KiCad</span>
+                            <span class="skill-tag">Thermodynamique</span>
+                            <span class="skill-tag">Normes CE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="persona-card cat-design" data-cat="design">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">Design</span>
+                            <h3>Léa Martin</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">UX/UI Designer</div>
+                        </div>
+                        <span class="salary-badge">45 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>Interface Écran Tactile Frigo</li>
+                            <li>Maquettes App Mobile</li>
+                            <li>Tests Utilisateurs</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">Figma</span>
+                            <span class="skill-tag">Prototyping</span>
+                            <span class="skill-tag">Design System</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="persona-card cat-biz" data-cat="biz">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">Qualité</span>
+                            <h3>Émilie Petit</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">Resp. Qualité & Conformité</div>
+                        </div>
+                        <span class="salary-badge">51 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>Protocoles de tests (10k cycles)</li>
+                            <li>Certifications CE / RoHS</li>
+                            <li>Audits Fournisseurs</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">ISO 9001</span>
+                            <span class="skill-tag">Normes Élec</span>
+                            <span class="skill-tag">RGPD</span>
+                        </div>
+                    </div>
+                </div>
+                
+                 <div class="persona-card cat-biz" data-cat="biz">
+                    <div class="card-header">
+                        <div>
+                            <span class="role-badge">Marketing</span>
+                            <h3>Lucas Bernard</h3>
+                            <div style="color:#6B7280; font-size:0.9rem;">Resp. Marketing</div>
+                        </div>
+                        <span class="salary-badge">48 000 €</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="section-title">Missions Clés</div>
+                        <ul class="resp-list">
+                            <li>Stratégie de Lancement</li>
+                            <li>Branding & Contenu</li>
+                            <li>Campagnes Digitales</li>
+                        </ul>
+                        <div class="section-title">Compétences</div>
+                        <div>
+                            <span class="skill-tag">Digital Marketing</span>
+                            <span class="skill-tag">B2C Premium</span>
+                            <span class="skill-tag">Growth</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="chart" class="chart-section">
+            <div style="flex: 1; padding-right: 40px;">
+                <h2>Répartition Budgétaire Salaires</h2>
+                <p>Analyse de la masse salariale brute annuelle par poste (hors charges patronales et bonus). Le pôle technique représente l'investissement majoritaire.</p>
+                <ul>
+                    <li><strong>Plus haut salaire :</strong> Chef de Projet (58k€)</li>
+                    <li><strong>Salaire médian :</strong> 51k€</li>
+                    <li><strong>Total Base Brute :</strong> ~413k€ / an</li>
+                </ul>
+            </div>
+            <div style="flex: 1; min-width: 300px; max-width: 500px;">
+                <canvas id="salaryChart"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // 1. Chart Configuration
+        const ctx = document.getElementById('salaryChart').getContext('2d');
+        const salaryChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Management (PM/PO)', 'Tech (IoT/Mobile/Hard)', 'Design', 'Qualité', 'Marketing'],
+                datasets: [{
+                    data: [112000, 157000, 45000, 51000, 48000], // Sums based on data
+                    backgroundColor: [
+                        '#4F46E5', // Indigo
+                        '#059669', // Green
+                        '#DB2777', // Pink
+                        '#D97706', // Amber
+                        '#F59E0B'  // Orange Light
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.raw.toLocaleString() + ' €';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Filter Function
+        function filterCards(category) {
+            const cards = document.querySelectorAll('.persona-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            // Update Active Button
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filter Logic
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-cat') === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
